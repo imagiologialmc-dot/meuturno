@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-  <title>MeuTurno v2.0</title>
+  <title>Meu Turno</title>
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#2AA8A8">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -131,6 +131,13 @@
     .status-reprovado { background: #f8d7da; color: #842029; }
 
     .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: var(--surface); display: flex; border-top: 1px solid var(--border); z-index: 100; overflow-x: auto; padding-bottom: env(safe-area-inset-bottom); transition: background 0.3s; }
+    
+    /* Forçar e estilizar a barra de scroll horizontal no mobile */
+    .bottom-nav::-webkit-scrollbar { height: 4px; }
+    .bottom-nav::-webkit-scrollbar-track { background: var(--surface); }
+    .bottom-nav::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+    .bottom-nav::-webkit-scrollbar-thumb:active { background: var(--text-muted); }
+
     .nav-btn { flex: 1; min-width: 62px; padding: 10px 2px 8px 2px; border: none; background: none; color: var(--text-muted); font-size: 10px; display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer; transition: color 0.2s; }
     .nav-btn .icon { font-size: 24px; transition: transform 0.2s; font-variation-settings: 'FILL' 0; }
     .nav-btn.active { color: var(--nav-active); font-weight: 700; }
@@ -149,29 +156,14 @@
     .empty-state .material-symbols-rounded { font-size: 48px; color: var(--border); margin-bottom: 10px; display: block; }
 
   /* Otimização Mobile para o Visualizador do Drive */
-@media (max-width: 768px) {
-  /* Remove as margens laterais do ecrã para esticar o iframe */
-  .tab-content { padding-left: 0; padding-right: 0; }
-  
-  /* Mantém o título e os botões de "Mês Atual" alinhados */
-  .section-title, .toggle-container { padding-left: 12px; padding-right: 12px; }
-  
-  /* Remove as bordas e cantos redondos do cartão do visualizador */
-  .viewer-card { border-radius: 0; border-left: none; border-right: none; }
-  
-  /* Aumenta significativamente a altura do horário no ecrã */
-  iframe { 
-    height: calc(100svh - 180px); 
-    min-height: 70vh;
+  @media (max-width: 768px) {
+    .tab-content { padding-left: 0; padding-right: 0; }
+    .section-title, .toggle-container { padding-left: 12px; padding-right: 12px; }
+    .viewer-card { border-radius: 0; border-left: none; border-right: none; }
+    iframe { height: calc(100svh - 180px); min-height: 70vh; }
+    .viewer-card div[id^="div-"] { -webkit-overflow-scrolling: touch; overflow-y: auto; }
   }
-  
-  /* Força a fluidez de scroll no Safari (iPhones) */
-  .viewer-card div[id^="div-"] {
-    -webkit-overflow-scrolling: touch;
-    overflow-y: auto;
-  }
-}
-</style>
+  </style>
 </head>
 <body>
 
@@ -185,10 +177,10 @@
   </div>
 
   <div class="login-form-container">
-    <h1 class="brand-text" style="color:white; font-size:34px; margin-bottom:0px;">MeuTurno</h1>
-    <p style="color:rgba(255,255,255,0.8); font-size:14px; margin-bottom:25px; letter-spacing: 1px;">v2.0</p>
+    <h1 class="brand-text" style="color:white; font-size:28px; margin-bottom:0px; text-align:center;">Meu Turno</h1>
+    <p style="color:rgba(255,255,255,0.8); font-size:14px; margin-bottom:25px; letter-spacing: 1px;">v2.2</p>
     <div class="login-box">
-      <input type="text" id="login-email" placeholder="Utilizador ou Email">
+      <input type="text" id="login-email" placeholder="Primeiro.Ultimo nome">
       <input type="password" id="login-pass" placeholder="Password">
       <button class="btn-main" id="btn-login"><span class="material-symbols-rounded">login</span> ENTRAR</button>
       <div id="login-error" style="color:#e74c3c; font-size:12px; margin-top:12px; font-weight:600; display:flex; align-items:center; justify-content:center; gap:4px;"></div>
@@ -202,7 +194,7 @@
     <div style="display:flex; align-items:center; gap:10px;">
         <img src="icon-512.png" style="width: 28px; height: 28px; border-radius: 7px; object-fit: cover; box-shadow: 0 2px 5px rgba(0,0,0,0.2);" onerror="this.style.display='none'; document.getElementById('header-text-icon').style.display='inline';" alt="Logo">
         <span id="header-text-icon" class="material-symbols-rounded" style="display:none; font-size: 24px;">medical_services</span>
-        <strong class="brand-text" style="font-size:19px;">MeuTurno</strong>
+        <strong class="brand-text" style="font-size:18px;">Meu Turno</strong>
     </div>
     <div style="display:flex; align-items:center; gap:14px;">
         <span id="theme-toggle" class="material-symbols-rounded" style="cursor:pointer; font-size:22px; transition: transform 0.3s;" title="Mudar Tema">dark_mode</span>
@@ -440,7 +432,14 @@
         <h3 class="brand-text" style="color:var(--primary); text-align:center; display:flex; align-items:center; justify-content:center; gap:8px;">
             <span class="material-symbols-rounded">edit_notifications</span> Novo Aviso
         </h3>
+        
+        <div style="margin-top: 15px;">
+            <label style="font-size: 12px; font-weight: 700; color: var(--primary);">Publicar em nome de:</label>
+            <input type="text" id="aviso-autor" placeholder="Ex: Direção Clínica, RH, Manutenção..." style="width:100%; padding:10px; margin-top:5px; border-radius:10px; border:1px solid var(--border); background:var(--bg); color:var(--text-main);">
+        </div>
+
         <textarea id="aviso-texto" style="width:100%; height:120px; margin:15px 0; padding:10px; border-radius:10px; border:1px solid var(--border); background:var(--bg); color:var(--text-main); resize:none;" placeholder="Escreva aqui..."></textarea>
+        
         <div style="display:flex; gap:10px;">
             <button onclick="document.getElementById('modal-aviso').classList.add('hidden')" style="flex:1; padding:12px; border-radius:10px; border:none; background:var(--bg); color:var(--text-main); font-weight:bold; cursor:pointer; border: 1px solid var(--border);">Cancelar</button>
             <button id="btn-publicar" class="btn-main" style="flex:1; margin:0;"><span class="material-symbols-rounded" style="font-size: 18px;">publish</span> Publicar</button>
@@ -1022,7 +1021,7 @@ function gerirAvisoNotificacoes() {
           const meuTurnoFinal = formatarParaDB(meuD, meuP); 
           const turnoPretendidoFinal = formatarParaDB(pretD, pretP);
           const docRef = await addDoc(collection(db, "Pedidos"), { 
-            uid: currentUser.uid, nome: currentUser.email.split("@")[0], email: currentUser.email, meuTurno: meuTurnoFinal, turnoPretendido: turnoPretendidoFinal, colega_email: colega.value, colega_nome: colega.options[colega.selectedIndex].dataset.nome, descricao: obs, status: "pendente", role: userRole, createdAt: serverTimestamp() 
+              uid: currentUser.uid, nome: currentUser.email.split("@")[0], email: currentUser.email, meuTurno: meuTurnoFinal, turnoPretendido: turnoPretendidoFinal, colega_email: colega.value, colega_nome: colega.options[colega.selectedIndex].dataset.nome, descricao: obs, status: "pendente", role: userRole, createdAt: serverTimestamp() 
           });
           const response = await fetch(`${API_BASE}/pedido`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ nome: currentUser.email.split("@")[0], colega_email: colega.value }) });
           emailjs.send("service_2224ck8", "template_r12r1qi", { 
@@ -1184,14 +1183,43 @@ function gerirAvisoNotificacoes() {
       btn.innerHTML = `<span class="material-symbols-rounded" style="font-size:16px;">done_all</span> Lido`; btn.style.borderColor = "var(--border)"; btn.style.color = "var(--text-muted)"; btn.style.cursor = "default";
   };
 
-  document.getElementById("btn-novo-aviso").addEventListener("click", () => document.getElementById("modal-aviso").classList.remove("hidden"));
+  // 1. Ao clicar em "Novo Aviso", preenchemos o input com o teu nome por defeito
+  document.getElementById("btn-novo-aviso").addEventListener("click", () => {
+      document.getElementById("aviso-autor").value = currentUser.email.split("@")[0];
+      document.getElementById("modal-aviso").classList.remove("hidden");
+  });
+
+  // 2. Lógica atualizada de publicação
   document.getElementById("btn-publicar").addEventListener("click", async function() {
-      const btn = this; const txt = document.getElementById("aviso-texto").value;
+      const btn = this; 
+      const txt = document.getElementById("aviso-texto").value;
+      
+      // Captura o nome que está no input. Se deixares em branco, assume o teu.
+      const autorInput = document.getElementById("aviso-autor").value.trim();
+      const autorFinal = autorInput || currentUser.email.split("@")[0];
+
       if(!txt) return;
+      
       btn.disabled = true;
-      await addDoc(collection(db, "Avisos"), { texto: txt, autor: currentUser.email.split("@")[0], createdAt: serverTimestamp() });
-      document.getElementById("modal-aviso").classList.add("hidden"); document.getElementById("aviso-texto").value = ""; btn.disabled = false;
-      fetch(`${API_BASE}/aviso`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ titulo: "Novo Aviso - Radiologia", texto: txt }) }).catch(e => {});
+      
+      // Guarda o novo autor na base de dados
+      await addDoc(collection(db, "Avisos"), { 
+          texto: txt, 
+          autor: autorFinal, 
+          createdAt: serverTimestamp() 
+      });
+      
+      document.getElementById("modal-aviso").classList.add("hidden"); 
+      document.getElementById("aviso-texto").value = ""; 
+      document.getElementById("aviso-autor").value = ""; // Limpa o campo
+      btn.disabled = false;
+      
+      // Envia o Push Notification com o nome do departamento
+      fetch(`${API_BASE}/aviso`, { 
+          method: "POST", 
+          headers: { "Content-Type": "application/json" }, 
+          body: JSON.stringify({ titulo: `Novo Aviso - ${autorFinal}`, texto: txt }) 
+      }).catch(e => {});
   });
 
   window.verQuemViu = async (id) => {
@@ -1220,11 +1248,32 @@ function gerirAvisoNotificacoes() {
   document.getElementById("btn-med-prox").onclick = () => { updateVisual(document.getElementById("btn-med-prox"), document.getElementById("btn-med-atual")); setViewer("div-med", "dl-med", linksDB.horario_medicos_proximo); };
 
   document.getElementById("btn-login").onclick = async () => {
-      const btn = document.getElementById("btn-login"); const err = document.getElementById("login-error");
-      const u = document.getElementById("login-email").value.trim(); const p = document.getElementById("login-pass").value;
-      if(!u || !p) { err.innerHTML = "<span class='material-symbols-rounded' style='font-size:16px;'>error</span> Preencha todos os campos."; return; }
-      btn.disabled = true; btn.innerHTML = "<span class='material-symbols-rounded'>hourglass_empty</span> A verificar..."; err.innerHTML = "";
-      try { await signInWithEmailAndPassword(auth, u.includes("@") ? u : u + "@imagiologia.local", p); } catch(e) { err.innerHTML = "<span class='material-symbols-rounded' style='font-size:16px;'>error</span> Credenciais inválidas."; btn.disabled = false; btn.innerHTML = "<span class='material-symbols-rounded'>login</span> ENTRAR"; }
+      const btn = document.getElementById("btn-login"); 
+      const err = document.getElementById("login-error");
+      
+      // Captura o input, remove espaços e força letras minúsculas para evitar erros de teclado no mobile
+      const u = document.getElementById("login-email").value.trim().toLowerCase(); 
+      const p = document.getElementById("login-pass").value;
+      
+      if(!u || !p) { 
+          err.innerHTML = "<span class='material-symbols-rounded' style='font-size:16px;'>error</span> Preencha todos os campos."; 
+          return; 
+      }
+      
+      btn.disabled = true; 
+      btn.innerHTML = "<span class='material-symbols-rounded'>hourglass_empty</span> A verificar..."; 
+      err.innerHTML = "";
+      
+      // Se não tiver o "@", assume automaticamente o domínio da Aliva Saúde
+      const emailFinal = u.includes("@") ? u : u + "@alivasaude.com";
+
+      try { 
+          await signInWithEmailAndPassword(auth, emailFinal, p); 
+      } catch(e) { 
+          err.innerHTML = "<span class='material-symbols-rounded' style='font-size:16px;'>error</span> Credenciais inválidas."; 
+          btn.disabled = false; 
+          btn.innerHTML = "<span class='material-symbols-rounded'>login</span> ENTRAR"; 
+      }
   };
 
   document.getElementById("btn-forgot").onclick = () => {
